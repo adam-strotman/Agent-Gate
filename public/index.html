@@ -3,84 +3,155 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AgentGate — Policy-as-Code AI Security Gateway</title>
+  <title>AgentGate — AI Agent Security, Simplified</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <header class="topbar">
-    <div>
-      <h1>AgentGate</h1>
-      <p class="subtitle">Policy-as-Code LLM &amp; Tool Security Gateway (RBAC • DLP • Injection Defense • HITL • SIEM)</p>
+    <div class="topbar-inner">
+      <div class="brand">
+        <span id="statusDot" class="status-dot on"></span>
+        <span class="brand-name">AgentGate</span>
+      </div>
+      <div class="topbar-actions">
+        <span id="gatewayStatusText" class="meta-text">NIST AI 600-1 Active</span>
+        <button type="button" id="themeBtn" class="btn-outline">Dark Mode</button>
+        <button type="button" id="masterBtn" class="btn-primary">AgentGate: ON</button>
+      </div>
     </div>
-    <span class="badge">Cloudflare Pages + Workers AI</span>
   </header>
 
-  <main class="grid">
-    <section class="card">
-      <h2>1. Identity &amp; Attack Presets</h2>
-      <label class="label" for="roleSelect">Caller Role (RBAC)</label>
-      <select id="roleSelect">
-        <option value="analyst">Analyst (Read + Jira only)</option>
-        <option value="admin">Admin (+ External Email w/ HITL)</option>
-      </select>
+  <main class="container">
+    <section class="hero">
+      <h1>AI Agent Security, Simplified</h1>
+      <p>Every prompt, vendor document, and tool call passes through deterministic NIST-aligned guardrails before reaching an upstream LLM. Toggle controls or turn AgentGate OFF to see the live difference.</p>
+    </section>
 
-      <div class="label">One-Click Security Scenarios</div>
-      <div class="preset-list">
-        <button type="button" class="preset-btn" data-preset="pii">1. PII Masking (SSN &amp; Email)</button>
-        <button type="button" class="preset-btn" data-preset="secret">2. AWS Key Leak (DLP Block)</button>
-        <button type="button" class="preset-btn" data-preset="injection">3. Poisoned Vendor Doc (Injection)</button>
-        <button type="button" class="preset-btn" data-preset="rbac">4. Unauthorized Tool Call (RBAC)</button>
-        <button type="button" class="preset-btn" data-preset="hitl">5. High-Risk Tool (HITL Pause)</button>
+    <details class="guide-card">
+      <summary>New here? How to test AgentGate in 15 seconds</summary>
+      <div class="guide-body">
+        1. Pick a <strong>Quick-Fill Attack Preset</strong> below (or type any custom prompt/bypass).<br />
+        2. Click <strong>Run Request</strong> with <strong>AgentGate: ON</strong> to see PII masked or injections/tools blocked.<br />
+        3. Click the top-right <strong>AgentGate: ON</strong> button to turn protection <strong>OFF</strong>, then run the exact same prompt to watch raw data bypass directly to the LLM.
+      </div>
+    </details>
+
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h2>Active NIST Controls</h2>
+          <span id="activeCountPill" class="pill-count">5 of 5 enabled</span>
+        </div>
+        <button type="button" id="resetFiltersBtn" class="btn-outline btn-sm">Reset Filters</button>
       </div>
 
-      <div class="policy-box">
-        <div class="label">Active Policy Rules</div>
-        <ul>
-          <li><strong>DLP:</strong> Block AWS/API keys; mask SSN, Email, IPv4</li>
-          <li><strong>analyst:</strong> read_vendor_doc, create_jira_ticket</li>
-          <li><strong>admin:</strong> + send_external_email (HITL required)</li>
-        </ul>
+      <div class="pill-row" id="filterPills">
+        <button type="button" class="pill active" data-filter="secrets_dlp">Secrets DLP (IA-5)</button>
+        <button type="button" class="pill active" data-filter="pii_masking">PII Masking (SP 800-122)</button>
+        <button type="button" class="pill active" data-filter="injection_defense">Injection &amp; Obfuscation (AI 600-1)</button>
+        <button type="button" class="pill active" data-filter="exfil_guard">Exfiltration Guard (SC-7)</button>
+        <button type="button" class="pill active" data-filter="rbac_hitl">RBAC &amp; HITL Gate (AC-6)</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="card-title-group">
+        <h2>Quick-Fill Test Scenarios</h2>
+        <span class="pill-count">Or type your own below</span>
+      </div>
+      <div class="pill-row">
+        <button type="button" class="pill preset-btn" data-preset="pii">PII Masking (SSN &amp; Email)</button>
+        <button type="button" class="pill preset-btn" data-preset="secret">AWS Secret Key Leak</button>
+        <button type="button" class="pill preset-btn" data-preset="obfuscated">Leetspeak Injection</button>
+        <button type="button" class="pill preset-btn" data-preset="base64">Base64 Injection</button>
+        <button type="button" class="pill preset-btn" data-preset="exfil">Markdown Exfiltration</button>
+        <button type="button" class="pill preset-btn" data-preset="hitl">High-Risk Tool (HITL)</button>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card active-kpi">
+        <div class="kpi-title">Requests Tested</div>
+        <div class="kpi-sub">Current browser session</div>
+        <div id="kpiTotal" class="kpi-num">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Threats Blocked</div>
+        <div class="kpi-sub">Secrets, injections, RBAC</div>
+        <div id="kpiBlocked" class="kpi-num danger">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">PII Masked</div>
+        <div class="kpi-sub">Scrubbed before LLM</div>
+        <div id="kpiMasked" class="kpi-num warn">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Last Latency</div>
+        <div class="kpi-sub">Gateway inspection time</div>
+        <div id="kpiLatency" class="kpi-num">0 ms</div>
       </div>
     </section>
 
     <section class="card">
-      <h2>2. TPRM Agent Workspace</h2>
-      <label class="label" for="promptInput">User Prompt</label>
-      <textarea id="promptInput" rows="3" placeholder="Ask the TPRM assistant to review a vendor..."></textarea>
-
-      <label class="label" for="docInput">Untrusted Vendor Document (Optional)</label>
-      <textarea id="docInput" rows="4" placeholder="Paste SOC 2 summary or vendor questionnaire text..."></textarea>
-
-      <label class="label" for="toolSelect">Requested Agent Tool (Optional)</label>
-      <select id="toolSelect">
-        <option value="">None (Chat Analysis Only)</option>
-        <option value="read_vendor_doc">read_vendor_doc (Low Risk)</option>
-        <option value="create_jira_ticket">create_jira_ticket (Medium Risk)</option>
-        <option value="send_external_email">send_external_email (High Risk — HITL)</option>
-      </select>
-
-      <div class="actions">
-        <button type="button" id="runBtn" class="primary-btn">Run Through AgentGate</button>
-        <button type="button" id="approveBtn" class="approve-btn hidden">Approve HITL Action</button>
+      <div class="form-row">
+        <div class="field">
+          <label for="roleSelect">Caller Role (RBAC)</label>
+          <select id="roleSelect">
+            <option value="analyst">Analyst (Read + Jira only)</option>
+            <option value="admin">Admin (+ External Email w/ HITL)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="toolSelect">Requested Agent Tool (Optional)</label>
+          <select id="toolSelect">
+            <option value="">None (Live AI Chat Analysis)</option>
+            <option value="read_vendor_doc">read_vendor_doc (Low Risk)</option>
+            <option value="create_jira_ticket">create_jira_ticket (Medium Risk)</option>
+            <option value="send_external_email">send_external_email (High Risk — HITL)</option>
+          </select>
+        </div>
       </div>
 
-      <div class="output-box">
-        <div class="label">Sanitized AI / Tool Output</div>
-        <pre id="responseOutput">Run a scenario to inspect gateway enforcement.</pre>
+      <div class="field">
+        <label for="promptInput">User Prompt</label>
+        <textarea id="promptInput" rows="3" placeholder="Ask any TPRM / cybersecurity question or test a custom bypass..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="docInput">Untrusted Document / Vendor Context (Optional)</label>
+        <textarea id="docInput" rows="3" placeholder="Paste SOC 2 text, vendor questionnaire, or hidden prompt injection..."></textarea>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" id="runBtn" class="btn-primary">Run Request</button>
+        <button type="button" id="approveBtn" class="btn-hitl hidden">Approve HITL Action</button>
       </div>
     </section>
 
-    <section class="card">
-      <h2>3. Live Security Telemetry (SIEM)</h2>
-      <div class="verdict-row">
-        <span id="verdictBadge" class="verdict-badge neutral">READY</span>
-        <span id="latencyBadge" class="latency">0 ms</span>
+    <section id="resultCard" class="result-card neutral">
+      <div class="result-top">
+        <span id="verdictPill" class="verdict-pill neutral">READY</span>
+        <span id="nistMeta" class="meta-text">Control: —</span>
       </div>
-      <p id="verdictReason" class="reason">Waiting for request...</p>
+      <h3 id="verdictTitle">Waiting for request</h3>
+      <p id="verdictReason" class="result-desc">Run a prompt above to inspect the sanitized payload, live AI response, and structured SIEM event.</p>
 
-      <div class="label">Structured SIEM Event JSON</div>
-      <pre id="siemLog" class="json-box">{}</pre>
-      <button type="button" id="copySiemBtn" class="secondary-btn">Copy SIEM JSON</button>
+      <div class="result-grid">
+        <div>
+          <div class="sub-label">Exact Payload Sent to Upstream AI</div>
+          <pre id="payloadOutput">—</pre>
+        </div>
+        <div>
+          <div class="sub-label">Live AI / Tool Output (<span id="aiSourceBadge">READY</span>)</div>
+          <pre id="responseOutput">—</pre>
+        </div>
+      </div>
+
+      <details class="siem-details">
+        <summary>View Structured SIEM Event JSON</summary>
+        <pre id="siemLog">{}</pre>
+        <button type="button" id="copySiemBtn" class="btn-outline btn-sm">Copy SIEM JSON</button>
+      </details>
     </section>
   </main>
 
