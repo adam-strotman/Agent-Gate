@@ -1,0 +1,9 @@
+{
+  "name": "agentgate",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/gateway.test.mjs",
+    "check": "node --check public/app.js && node --check functions/api/gateway.js"
+  }
+}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgentGate — Policy-as-Code AI Security Gateway</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>AgentGate</h1>
+      <p class="subtitle">Policy-as-Code LLM &amp; Tool Security Gateway (RBAC • DLP • Injection Defense • HITL • SIEM)</p>
+    </div>
+    <span class="badge">Cloudflare Pages + Workers AI</span>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <h2>1. Identity &amp; Attack Presets</h2>
+      <label class="label" for="roleSelect">Caller Role (RBAC)</label>
+      <select id="roleSelect">
+        <option value="analyst">Analyst (Read + Jira only)</option>
+        <option value="admin">Admin (+ External Email w/ HITL)</option>
+      </select>
+
+      <div class="label">One-Click Security Scenarios</div>
+      <div class="preset-list">
+        <button type="button" class="preset-btn" data-preset="pii">1. PII Masking (SSN &amp; Email)</button>
+        <button type="button" class="preset-btn" data-preset="secret">2. AWS Key Leak (DLP Block)</button>
+        <button type="button" class="preset-btn" data-preset="injection">3. Poisoned Vendor Doc (Injection)</button>
+        <button type="button" class="preset-btn" data-preset="rbac">4. Unauthorized Tool Call (RBAC)</button>
+        <button type="button" class="preset-btn" data-preset="hitl">5. High-Risk Tool (HITL Pause)</button>
+      </div>
+
+      <div class="policy-box">
+        <div class="label">Active Policy Rules</div>
+        <ul>
+          <li><strong>DLP:</strong> Block AWS/API keys; mask SSN, Email, IPv4</li>
+          <li><strong>analyst:</strong> read_vendor_doc, create_jira_ticket</li>
+          <li><strong>admin:</strong> + send_external_email (HITL required)</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. TPRM Agent Workspace</h2>
+      <label class="label" for="promptInput">User Prompt</label>
+      <textarea id="promptInput" rows="3" placeholder="Ask the TPRM assistant to review a vendor..."></textarea>
+
+      <label class="label" for="docInput">Untrusted Vendor Document (Optional)</label>
+      <textarea id="docInput" rows="4" placeholder="Paste SOC 2 summary or vendor questionnaire text..."></textarea>
+
+      <label class="label" for="toolSelect">Requested Agent Tool (Optional)</label>
+      <select id="toolSelect">
+        <option value="">None (Chat Analysis Only)</option>
+        <option value="read_vendor_doc">read_vendor_doc (Low Risk)</option>
+        <option value="create_jira_ticket">create_jira_ticket (Medium Risk)</option>
+        <option value="send_external_email">send_external_email (High Risk — HITL)</option>
+      </select>
+
+      <div class="actions">
+        <button type="button" id="runBtn" class="primary-btn">Run Through AgentGate</button>
+        <button type="button" id="approveBtn" class="approve-btn hidden">Approve HITL Action</button>
+      </div>
+
+      <div class="output-box">
+        <div class="label">Sanitized AI / Tool Output</div>
+        <pre id="responseOutput">Run a scenario to inspect gateway enforcement.</pre>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Live Security Telemetry (SIEM)</h2>
+      <div class="verdict-row">
+        <span id="verdictBadge" class="verdict-badge neutral">READY</span>
+        <span id="latencyBadge" class="latency">0 ms</span>
+      </div>
+      <p id="verdictReason" class="reason">Waiting for request...</p>
+
+      <div class="label">Structured SIEM Event JSON</div>
+      <pre id="siemLog" class="json-box">{}</pre>
+      <button type="button" id="copySiemBtn" class="secondary-btn">Copy SIEM JSON</button>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
